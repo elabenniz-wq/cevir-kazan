@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Çevir Kazan | Ücretsiz Çarklar</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090B12;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+button{font-family:inherit;cursor:pointer}
+.container{max-width:1250px;margin:auto;padding:22px}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:15px 0 30px;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:#B99AFF}
+.online{
+ color:#65e6a0;border:1px solid #285b45;
+ padding:8px 13px;border-radius:20px;font-size:11px;
+}
+.hero{text-align:center;padding:30px 10px 35px}
+.hero h1{font-size:48px;margin:10px}
+.hero h1 span{color:#B99AFF}
+.hero p{color:#9295a8;font-size:14px}
+.join{
+ display:inline-block;background:#229ED9;color:white;
+ padding:14px 25px;border-radius:9px;
+ text-decoration:none;font-weight:bold;margin-top:15px;
+}
+.login-btn{
+ display:block;margin:12px auto;background:#29213b;
+ border:1px solid #A98AFF;color:white;
+ padding:12px 22px;border-radius:8px;
+}
+.demo-label{
+ color:#eac76d;font-size:11px;
+ margin-top:12px;letter-spacing:1px;
+}
+.layout{
+ display:grid;grid-template-columns:minmax(0,1fr) 310px;
+ gap:18px;
+}
+.tabs{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:8px;margin-bottom:12px;
+}
+.tab{
+ background:#151827;color:#aaa;
+ border:1px solid #292d40;
+ padding:15px 5px;border-radius:10px;
+ font-weight:bold;
+}
+.tab.active{
+ background:#272039;color:white;
+ border-color:#B99AFF;
+}
+.panel,aside,.rules{
+ background:#111522;
+ border:1px solid #272c3e;
+ border-radius:17px;padding:22px;
+}
+.panel-title{
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.panel-title h2{margin:5px 0}
+.small-title{
+ color:#B99AFF;font-size:10px;
+ letter-spacing:2px;font-weight:bold;
+}
+.chance{
+ color:#d2baff;background:#28203e;
+ padding:8px 11px;border-radius:20px;
+ font-size:11px;
+}
+.wheel-wrap{
+ width:min(330px,80vw);
+ aspect-ratio:1;margin:30px auto;
+ position:relative;
+}
+.pointer{
+ position:absolute;z-index:5;
+ top:-8px;left:calc(50% - 12px);
+ width:0;height:0;
+ border-left:12px solid transparent;
+ border-right:12px solid transparent;
+ border-top:28px solid white;
+ filter:drop-shadow(0 2px 4px black);
+}
+.wheel{
+ width:100%;height:100%;border-radius:50%;
+ border:8px solid #292d40;
+ position:relative;
+ background:conic-gradient(
+ #D9A94F 0deg 60deg,
+ #292E44 60deg 120deg,
+ #424968 120deg 180deg,
+ #292E44 180deg 240deg,
+ #424968 240deg 300deg,
+ #292E44 300deg 360deg
+ );
+ box-shadow:0 0 35px #a77cff30;
+ transition:transform 4s cubic-bezier(.12,.75,.12,1);
+}
+.sector{
+ position:absolute;left:50%;top:50%;
+ width:50%;height:30px;
+ transform-origin:left center;
+ display:flex;align-items:center;
+ padding-left:30px;
+ font-size:11px;font-weight:bold;
+ white-space:nowrap;
+}
+.center{
+ position:absolute;z-index:3;
+ width:32%;height:32%;top:34%;left:34%;
+ border-radius:50%;background:#101321;
+ border:4px solid #B99AFF;
+ display:grid;place-content:center;
+ text-align:center;font-size:10px;
+ letter-spacing:1px;
+}
+.center b{font-size:14px;color:#C9ACFF}
+.prize{
+ text-align:center;color:#ccc;
+ font-size:14px;margin-bottom:17px;
+}
+.prize strong{color:#EAC76D}
+#spin{
+ width:100%;padding:17px;
+ background:linear-gradient(100deg,#8057D7,#B58AFF);
+ border:0;border-radius:10px;
+ color:white;font-size:15px;font-weight:900;
+ letter-spacing:1px;
+}
+#spin:disabled{opacity:.4;cursor:not-allowed}
+.status{
+ text-align:center;min-height:22px;
+ color:#aaa;font-size:13px;
+ margin:15px 0;
+}
+.status.win{color:#78e6a5}
+.rules{margin-top:15px;font-size:13px;color:#aaa;line-height:1.6}
+.rules strong{color:white}
+.side-head{
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.side-head h3{margin:5px 0}
+.demo-warning{
+ background:#382d19;color:#f0c77a;
+ font-size:10px;line-height:1.5;
+ padding:11px;border-radius:8px;
+ margin:15px 0;
+}
+.winners{max-height:600px;overflow:auto}
+.winner{
+ display:flex;align-items:center;
+ gap:9px;padding:11px 0;
+ border-bottom:1px solid #292d3d;
+ font-size:11px;
+}
+.avatar{
+ width:27px;height:27px;
+ background:#29213b;color:#c9aaff;
+ display:grid;place-items:center;
+ border-radius:50%;
+}
+.winner-name{flex:1;color:#eee}
+.winner-prize{color:#B99AFF;text-align:right}
+footer{
+ display:flex;justify-content:space-between;
+ color:#666c7e;font-size:11px;
+ padding:30px 0;
+}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ aside{order:2}
+ .winners{max-height:300px}
+}
+@media(max-width:520px){
+ .container{padding:13px}
+ .hero h1{font-size:36px}
+ .tabs{grid-template-columns:repeat(2,1fr)}
+ .panel{padding:15px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div class="logo">ÇEVİR<span>KAZAN</span></div>
+ <div class="online">● SİSTEM AKTİF</div>
+</header>
+
+<section class="hero">
+ <div class="small-title">ÜCRETSİZ ÇEKİLİŞ MERKEZİ</div>
+ <h1>ŞANSINI <span>DENE.</span></h1>
+ <p>Dört farklı çark, dört farklı ödül. Sen de şansını dene!</p>
+
+ <a class="join" href="https://t.me/BNBolympus"
+ target="_blank">✈ TELEGRAM KANALINA KATIL</a>
+
+ <div>
+  <button class="login-btn" onclick="demoLogin()">
+   DEMO GİRİŞİ
+  </button>
+ </div>
+ <div class="demo-label">
+  TASARIM / TEST MODU
+ </div>
+</section>
+
+<div class="layout">
+
+<main>
+
+<nav class="tabs">
+ <button class="tab active" onclick="changeWheel('pubg',this)">🎮 PUBG UC</button>
+ <button class="tab" onclick="changeWheel('tiktok',this)">🪙 TIKTOK</button>
+ <button class="tab" onclick="changeWheel('gta6',this)">🚗 GTA 6</button>
+ <button class="tab" onclick="changeWheel('steam',this)">🎁 STEAM</button>
+</nav>
+
+<section class="panel">
+
+ <div class="panel-title">
+  <div>
+   <div class="small-title">GÜNLÜK ŞANS</div>
+   <h2 id="wheelName">PUBG UC ÇARKI</h2>
+  </div>
+  <div class="chance">1 / 6 ÖDÜL</div>
+ </div>
+
+ <div class="wheel-wrap">
+  <div class="pointer"></div>
+  <div class="wheel" id="wheel">
+   <div class="sector" style="transform:rotate(0deg)">🏆 ÖDÜL</div>
+   <div class="sector" style="transform:rotate(60deg)">TEKRAR DENE</div>
+   <div class="sector" style="transform:rotate(120deg)">TEKRAR DENE</div>
+   <div class="sector" style="transform:rotate(180deg)">TEKRAR DENE</div>
+   <div class="sector" style="transform:rotate(240deg)">TEKRAR DENE</div>
+   <div class="sector" style="transform:rotate(300deg)">TEKRAR DENE</div>
+   <div class="center">ŞANS<br><b>ÇARKI</b></div>
+  </div>
+ </div>
+
+ <div class="prize" id="prize">
+  🏆 Büyük ödül: <strong>1.000 UC</strong>
+ </div>
+
+ <button id="spin" onclick="spinWheel()" disabled>
+  DEMO GİRİŞİ BEKLENİYOR
+ </button>
+
+ <div class="status" id="status">
+  Önce Telegram kanalına katıl.
+ </div>
+
+ <div class="demo-warning">
+  Bu sürüm yalnızca arayüz demosudur. Demo girişi gerçek Telegram
+  aboneliğini doğrulamaz ve ödül teslimatı gerçekleştirmez.
+ </div>
+
+</section>
+
+<div class="rules">
+ <strong>Çark kuralları</strong>
+ <p>
+ Her çarkta 6 dilim bulunur. 1 ödül dilimi ve 5 tekrar dene dilimi.
+ Her çarkın günlük bir kullanım hakkı vardır.
+ </p>
+</div>
+
+</main>
+
+<aside>
+
+ <div class="side-head">
+  <div>
+   <div class="small-title">KAZANAN AKIŞI</div>
+   <h3>Son hareketler</h3>
+  </div>
+  <div class="online">● CANLI DEMO</div>
+ </div>
+
+ <div class="demo-warning">
+  DEMO LİSTESİ: Buradaki kullanıcı adları ve ödüller
+  örnek veridir. Gerçek kazananları temsil etmez.
+ </div>
+
+ <div class="winners" id="winners"></div>
+
+</aside>
+
+</div>
+
+<footer>
+ <span>ÇEVİRKAZAN © 2026</span>
+ <span>Ücretsiz çekiliş deneyimi</span>
+</footer>
+
+</div>
+
+<script>
+const wheels={
+ pubg:{
+  name:"PUBG UC ÇARKI",
+  prize:"1.000 UC",
+  emoji:"🎮"
+ },
+ tiktok:{
+  name:"TIKTOK COIN ÇARKI",
+  prize:"1.000 Coin",
+  emoji:"🪙"
+ },
+ gta6:{
+  name:"GTA 6 PC ÇARKI",
+  prize:"GTA 6 PC",
+  emoji:"🚗"
+ },
+ steam:{
+  name:"STEAM ÇARKI",
+  prize:"10 USD",
+  emoji:"🎁"
+ }
+};
+
+let currentWheel="pubg";
+let loggedIn=false;
+let rotation=0;
+let spinning=false;
+
+let used=JSON.parse(
+ localStorage.getItem("demoUsed")||"{}"
+);
+
+function demoLogin(){
+ loggedIn=true;
+ updateButton();
+ document.getElementById("status").textContent=
+ "Demo oturumu açıldı. Bu gerçek üyelik doğrulaması değildir.";
+}
+
+function changeWheel(id,button){
+ currentWheel=id;
+
+ document.querySelectorAll(".tab").forEach(t=>{
+  t.classList.remove("active");
+ });
+
+ button.classList.add("active");
+
+ document.getElementById("wheelName").textContent=
+ wheels[id].name;
+
+ document.getElementById("prize").innerHTML=
+ "🏆 Büyük ödül: <strong>"+wheels[id].prize+"</strong>";
+
+ updateButton();
+}
+
+function updateButton(){
+ const btn=document.getElementById("spin");
+
+ if(!loggedIn){
+  btn.disabled=true;
+  btn.textContent="GİRİŞ YAP";
+  return;
+ }
+
+ if(used[currentWheel]===new Date().toDateString()){
+  btn.disabled=true;
+  btn.textContent="BUGÜNKÜ HAKKIN KULLANILDI";
+  return;
+ }
+
+ btn.disabled=false;
+ btn.textContent="🎡 ÇARKI ÇEVİR";
+}
+
+function spinWheel(){
+ if(!loggedIn||spinning)return;
+
+ if(used[currentWheel]===new Date().toDateString()){
+  updateButton();
+  return;
+ }
+
+ spinning=true;
+ const btn=document.getElementById("spin");
+ btn.disabled=true;
+
+ document.getElementById("status").textContent=
+ "Şansın belirleniyor...";
+
+ // DEMO: Gerçek sistemde sonuç sunucuda belirlenmelidir.
+ const won=Math.floor(Math.random()*6)===0;
+
+ const sector=won?0:1+Math.floor(Math.random()*5);
+
+ rotation+=1440+(360-sector*60-30);
+
+ document.getElementById("wheel").style.transform=
+ "rotate("+rotation+"deg)";
+
+ setTimeout(()=>{
+  used[currentWheel]=new Date().toDateString();
+
+  localStorage.setItem(
+   "demoUsed",JSON.stringify(used)
+  );
+
+  spinning=false;
+
+  const status=document.getElementById("status");
+
+  if(won){
+   status.textContent=
+   "🎉 DEMO SONUCU: "+wheels[currentWheel].prize+
+   " kazandın! Gerçek ödül değildir.";
+   status.className="status win";
+  }else{
+   status.textContent=
+   "Bu kez olmadı! Yarın tekrar deneyebilirsin.";
+   status.className="status";
+  }
+
+  updateButton();
+
+ },4100);
+}
+
+// Demo kullanıcı listesi
+const names=[
+ "ShadowTR","NightWolf","DarkKing","ZeynoPlay",
+ "Atlas34","LunaGame","RexTR","PixelKing",
+ "NovaX","KaraKartal","DragonTR","MertGaming",
+ "BlueFox","Ghost1907","LegendTR","CyberWolf",
+ "StormX","GameMaster","BlackZone","AlphaTR"
+];
+
+const prizes=[
+ "PUBG 1.000 UC",
+ "TikTok 1.000 Coin",
+ "GTA 6 PC",
+ "Steam 10 USD"
+];
+
+function randomItem(arr){
+ return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function createWinners(){
+ const container=document.getElementById("winners");
+ container.innerHTML="";
+
+ for(let i=0;i<100;i++){
+  const name=randomItem(names)+
+   Math.floor(Math.random()*999);
+
+  const prize=randomItem(prizes);
+
+  const row=document.createElement("div");
+  row.className="winner";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent="★";
+
+  const username=document.createElement("span");
+  username.className="winner-name";
+  username.textContent=name;
+
+  const won=document.createElement("span");
+  won.className="winner-prize";
+  won.textContent=prize;
+
+  row.append(avatar,username,won);
+  container.appendChild(row);
+ }
+}
+
+createWinners();
+
+setInterval(createWinners,8000);
+
+updateButton();
+</script>
+
+</body>
+</html>
